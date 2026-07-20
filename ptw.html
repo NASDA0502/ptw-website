@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>PTW System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial; line-height: 1.6; }
+        nav { background: #0F172A; color: white; padding: 1rem; position: sticky; top: 0; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; }
+        .nav-links { list-style: none; display: flex; gap: 2rem; }
+        .nav-links a { color: #ccc; text-decoration: none; }
+        .nav-links a:hover { color: #10B981; }
+        .hero { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 150px 2rem; text-align: center; }
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; margin-bottom: 2rem; }
+        .buttons { display: flex; gap: 1rem; justify-content: center; }
+        .btn { padding: 12px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem; }
+        .btn-primary { background: #10B981; color: white; }
+        .btn-primary:hover { background: #059669; }
+        .btn-secondary { background: white; color: #667eea; }
+        section { max-width: 1200px; margin: 0 auto; padding: 80px 2rem; }
+        h2 { font-size: 2.5rem; margin-bottom: 3rem; text-align: center; }
+        .features { background: #f8fafc; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; }
+        .card { background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+        .card h3 { color: #0F172A; margin-bottom: 1rem; }
+        .step-card { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; text-align: center; border-radius: 10px; font-weight: bold; }
+        .roles { background: #f0fdf4; }
+        .role-card { background: white; padding: 2rem; border-radius: 10px; border-top: 4px solid #10B981; }
+        .role-card h3 { color: #10B981; margin-bottom: 1rem; }
+        .role-card ul { list-style: none; }
+        .role-card li { padding: 0.5rem 0; }
+        .role-card li:before { content: "✓ "; color: #10B981; font-weight: bold; }
+        .cta { background: linear-gradient(135deg, #0F172A, #1e293b); color: white; text-align: center; }
+        .cta h2 { color: white; }
+        footer { background: #0F172A; color: #ccc; text-align: center; padding: 2rem; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <div style="font-size: 1.5rem; font-weight: bold;">⚡ PTW SYSTEM</div>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#workflow">Workflow</a></li>
+                <li><a href="#roles">Roles</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <h1>Permit to Work System</h1>
+        <p>Advanced Safety Management for Wind Farms</p>
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="alert('🚀 PTW Portal Launching Q1 2026!')">Launch Portal</button>
+            <button class="btn btn-secondary" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Learn More</button>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <h2>✨ Features</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>🔐 Security</h3>
+                <p>Multi-role access control with PIN security and digital sign-off.</p>
+            </div>
+            <div class="card">
+                <h3>⚙️ AI Analysis</h3>
+                <p>AI-powered Job Safety Analysis for hazard identification.</p>
+            </div>
+            <div class="card">
+                <h3>✅ Approvals</h3>
+                <p>CCR approval and HSE verification workflow.</p>
+            </div>
+            <div class="card">
+                <h3>📊 Reports</h3>
+                <p>Monthly compliance reports in Excel format.</p>
+            </div>
+            <div class="card">
+                <h3>📱 QR Codes</h3>
+                <p>Digital field verification through QR scanning.</p>
+            </div>
+            <div class="card">
+                <h3>📋 Audit Trail</h3>
+                <p>Complete logging of all actions and approvals.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="workflow" style="background: white;">
+        <h2>🔄 6-Step Workflow</h2>
+        <div class="grid">
+            <div class="step-card">1️⃣ Request</div>
+            <div class="step-card">2️⃣ Analyze</div>
+            <div class="step-card">3️⃣ CCR Review</div>
+            <div class="step-card">4️⃣ HSE Sign</div>
+            <div class="step-card">5️⃣ Execute</div>
+            <div class="step-card">6️⃣ Close</div>
+        </div>
+    </section>
+
+    <section id="roles" class="roles">
+        <h2>👥 User Roles</h2>
+        <div class="grid">
+            <div class="role-card">
+                <h3>Work Requester</h3>
+                <ul>
+                    <li>Create PTW requests</li>
+                    <li>Request JSA generation</li>
+                    <li>Close completed permits</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>CCR Manager</h3>
+                <ul>
+                    <li>Review safety controls</li>
+                    <li>Approve/reject permits</li>
+                    <li>Authorize printing</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <h3>HSE Officer</h3>
+                <ul>
+                    <li>Conduct audits</li>
+                    <li>Grant clearance</li>
+                    <li>Add precautions</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Ready to Deploy?</h2>
+        <p>Enhance safety management at your wind farm</p>
+        <button class="btn btn-primary" onclick="alert('📅 Demo request received!')" style="margin-top: 1rem;">Schedule Demo</button>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 NASDA & Orient. All rights reserved.</p>
+    </footer>
+</body>
+</html>
