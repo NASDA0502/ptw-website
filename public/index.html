@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PTW System - Permit to Work</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; line-height: 1.6; background: #f5f5f5; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        nav { background: linear-gradient(135deg, #0F172A, #1e293b); color: white; padding: 1rem 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .nav-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        .nav-links { list-style: none; display: flex; gap: 2rem; }
+        .nav-links a { color: #ccc; text-decoration: none; cursor: pointer; }
+        .nav-links a:hover { color: #10B981; }
+        .logout-btn { background: #EF4444; padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; border: none; color: white; }
+        
+        .login-section { background: white; padding: 2rem; border-radius: 10px; margin-top: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .login-section h2 { margin-bottom: 1.5rem; color: #0F172A; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #333; font-weight: bold; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #10B981; }
+        .btn { padding: 0.75rem 1.5rem; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: all 0.3s; }
+        .btn-primary { background: #10B981; color: white; }
+        .btn-primary:hover { background: #059669; }
+        .btn-secondary { background: #667eea; color: white; }
+        .btn-secondary:hover { background: #5568d3; }
+        .btn-danger { background: #EF4444; color: white; }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.9rem; }
+        
+        .dashboard { display: none; }
+        .dashboard.active { display: block; }
+        
+        .welcome { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 2rem; border-radius: 10px; margin-bottom: 2rem; }
+        .welcome h2 { margin-bottom: 0.5rem; }
+        
+        .section { background: white; padding: 2rem; border-radius: 10px; margin-bottom: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .section h3 { margin-bottom: 1rem; color: #0F172A; border-bottom: 2px solid #10B981; padding-bottom: 0.5rem; }
+        
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #333; font-weight: bold; }
+        .form-group textarea { width: 100%; padding: 0.75rem; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; min-height: 100px; font-family: inherit; }
+        
+        .permits-list { margin-top: 1rem; }
+        .permit-card { background: #f8fafc; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border-left: 4px solid #10B981; }
+        .permit-card h4 { color: #0F172A; margin-bottom: 0.5rem; }
+        .permit-info { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .permit-info p { color: #666; font-size: 0.9rem; }
+        .permit-status { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; font-weight: bold; }
+        .status-pending { background: #FCD34D; color: #92400E; }
+        .status-approved { background: #DBEAFE; color: #0C4A6E; }
+        .status-rejected { background: #FEE2E2; color: #7F1D1D; }
+        .status-executing { background: #D1FAE5; color: #065F46; }
+        .status-closed { background: #E5E7EB; color: #374151; }
+        
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+        .jsa-display { background: #f0fdf4; padding: 1rem; border-radius: 8px; border-left: 4px solid #10B981; white-space: pre-wrap; font-family: monospace; font-size: 0.9rem; max-height: 300px; overflow-y: auto; }
+        
+        .hidden { display: none; }
+        .alert { padding: 1rem; border-radius: 5px; margin-bottom: 1rem; }
+        .alert-success { background: #D1FAE5; color: #065F46; border: 1px solid #6EE7B7; }
+        .alert-error { background: #FEE2E2; color: #7F1D1D; border: 1px solid #FCA5A5; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-content">
+            <div class="logo">⚡ PTW SYSTEM</div>
+            <div>
+                <span id="userName" style="margin-right: 1rem;"></span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Login Section -->
+        <div id="loginSection" class="login-section">
+            <h2>PTW System Login</h2>
+            <div id="loginMessage"></div>
+            <div class="form-group">
+                <label>Username:</label>
+                <select id="username">
+                    <option value="">Select User</option>
+                    <option value="requester1">John Requester (Requester)</option>
+                    <option value="ccr1">Sarah CCR (CCR Manager)</option>
+                    <option value="hse1">Mike HSE (HSE Officer)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>PIN:</label>
+                <input type="password" id="pin" placeholder="Enter PIN">
+            </div>
+            <div style="font-size: 0.9rem; color: #666; margin-bottom: 1rem;">
+                <p>Demo Credentials:</p>
+                <p>Requester: PIN 1234 | CCR: PIN 5678 | HSE: PIN 9012</p>
+            </div>
+            <button class="btn btn-primary" onclick="login()">Login</button>
+        </div>
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="dashboard">
+            <div class="welcome">
+                <h2 id="welcomeMsg"></h2>
+                <p>Permit to Work System - Advanced Safety Management</p>
+            </div>
+
+            <!-- Requester Dashboard -->
+            <div id="requesterDashboard" class="hidden">
+                <div class="section">
+                    <h3>📝 Create New PTW Request</h3>
+                    <div id="createMessage"></div>
+                    <div class="form-group">
+                        <label>Work Description:</label>
+                        <textarea id="workDescription" placeholder="Describe the work to be performed..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Location:</label>
+                        <input type="text" id="location" placeholder="e.g., Tower A, Height 80m">
+                    </div>
+                    <button class="btn btn-primary" onclick="createPermit()">Create PTW Request</button>
+                </div>
+
+                <div class="section">
+                    <h3>📋 My PTW Requests</h3>
+                    <div id="requesterPermits" class="permits-list"></div>
+                </div>
+            </div>
+
+            <!-- CCR Dashboard -->
+            <div id="ccrDashboard" class="hidden">
+                <div class="section">
+                    <h3>✅ Pending Approvals</h3>
+                    <div id="ccrPermits" class="permits-list"></div>
+                </div>
+            </div>
+
+            <!-- HSE Dashboard -->
+            <div id="hseDashboard" class="hidden">
+                <div class="section">
+                    <h3>🔒 HSE Verification</h3>
+                    <div id="hsePermits" class="permits-list"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin + '/api';
+        let currentUser = null;
+
+        async function login() {
+            const username = document.getElementById('username').value;
+            const pin = document.getElementById('pin').value;
+            const msgDiv = document.getElementById('loginMessage');
+
+            if (!username || !pin) {
+                msgDiv.innerHTML = '<div class="alert alert-error">Please select user and enter PIN</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, pin })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.user;
+                    showDashboard();
+                } else {
+                    msgDiv.innerHTML = '<div class="alert alert-error">Invalid credentials</div>';
+                }
+            } catch (error) {
+                msgDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboard').classList.add('active');
+            document.getElementById('userName').textContent = `${currentUser.name} (${currentUser.role.toUpperCase()})`;
+            document.getElementById('welcomeMsg').textContent = `Welcome, ${currentUser.name}!`;
+
+            // Show role-specific dashboard
+            document.getElementById('requesterDashboard').classList.toggle('hidden', currentUser.role !== 'requester');
+            document.getElementById('ccrDashboard').classList.toggle('hidden', currentUser.role !== 'ccr');
+            document.getElementById('hseDashboard').classList.toggle('hidden', currentUser.role !== 'hse');
+
+            loadPermits();
+        }
+
+        async function createPermit() {
+            const workDescription = document.getElementById('workDescription').value;
+            const location = document.getElementById('location').value;
+            const msgDiv = document.getElementById('createMessage');
+
+            if (!workDescription || !location) {
+                msgDiv.innerHTML = '<div class="alert alert-error">Please fill all fields</div>';
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/permits`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        workDescription,
+                        location,
+                        requestedBy: currentUser.name
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    msgDiv.innerHTML = `<div class="alert alert-success">✅ PTW Request created! ID: ${data.permit.id.substring(0, 8)}...</div>`;
+                    document.getElementById('workDescription').value = '';
+                    document.getElementById('location').value = '';
+                    loadPermits();
+                }
+            } catch (error) {
+                msgDiv.innerHTML = `<div class="alert alert-error">Error: ${error.message}</div>`;
+            }
+        }
+
+        async function loadPermits() {
+            try {
+                const response = await fetch(`${API_URL}/permits`);
+                const permits = await response.json();
+
+                if (currentUser.role === 'requester') {
+                    displayRequesterPermits(permits.filter(p => p.requestedBy === currentUser.name));
+                } else if (currentUser.role === 'ccr') {
+                    displayCCRPermits(permits.filter(p => p.status === 'jsa-generated' && !p.ccrApproval));
+                } else if (currentUser.role === 'hse') {
+                    displayHSEPermits(permits.filter(p => p.status === 'ccr-approved' && !p.hseApproval));
+                }
+            } catch (error) {
+                console.error('Error loading permits:', error);
+            }
+        }
+
+        function displayRequesterPermits(permits) {
+            const container = document.getElementById('requesterPermits');
+            if (permits.length === 0) {
+                container.innerHTML = '<p>No permits yet</p>';
+                return;
+            }
+
+            container.innerHTML = permits.map(p => `
+                <div class="permit-card">
+                    <h4>${p.workDescription}</h4>
+                    <div class="permit-info">
+                        <p><strong>Location:</strong> ${p.location}</p>
+                        <p><strong>Status:</strong> <span class="permit-status status-${p.status.split('-')[0]}">${p.status}</span></p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="generateJSA('${p.id}')">Generate JSA</button>
+                    ${p.jsa ? `<div class="jsa-display" style="margin-top:1rem;">${p.jsa}</div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        async function generateJSA(permitId) {
+            try {
+                const response = await fetch(`${API_URL}/permits/${permitId}/jsa`, { method: 'POST' });
+                const data = await response.json();
+                if (data.success) {
+                    loadPermits();
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        function displayCCRPermits(permits) {
+            const container = document.getElementById('ccrPermits');
+            if (permits.length === 0) {
+                container.innerHTML = '<p>No pending approvals</p>';
+                return;
+            }
+
+            container.innerHTML = permits.map(p => `
+                <div class="permit-card">
+                    <h4>${p.workDescription}</h4>
+                    <div class="jsa-display">${p.jsa || 'No JSA'}</div>
+                    <div style="margin-top:1rem;">
+                        <button class="btn btn-primary btn-sm" onclick="approveCCR('${p.id}', true)">Approve</button>
+                        <button class="btn btn-danger btn-sm" onclick="approveCCR('${p.id}', false)">Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function approveCCR(permitId, approved) {
+            try {
+                const response = await fetch(`${API_URL}/permits/${permitId}/ccr-approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approved, approvedBy: currentUser.name, comments: 'CCR Review Complete' })
+                });
+                if (response.ok) {
+                    loadPermits();
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        function displayHSEPermits(permits) {
+            const container = document.getElementById('hsePermits');
+            if (permits.length === 0) {
+                container.innerHTML = '<p>No permits awaiting HSE verification</p>';
+                return;
+            }
+
+            container.innerHTML = permits.map(p => `
+                <div class="permit-card">
+                    <h4>${p.workDescription}</h4>
+                    <p><strong>Location:</strong> ${p.location}</p>
+                    <div style="margin-top:1rem;">
+                        <button class="btn btn-primary btn-sm" onclick="approveHSE('${p.id}', true)">Grant Clearance</button>
+                        <button class="btn btn-danger btn-sm" onclick="approveHSE('${p.id}', false)">Reject</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function approveHSE(permitId, approved) {
+            try {
+                const response = await fetch(`${API_URL}/permits/${permitId}/hse-approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ approved, approvedBy: currentUser.name, precautions: 'All precautions verified' })
+                });
+                if (response.ok) {
+                    loadPermits();
+                }
+            } catch (error) {
+                alert(`Error: ${error.message}`);
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('loginSection').style.display = 'block';
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('username').value = '';
+            document.getElementById('pin').value = '';
+            document.getElementById('loginMessage').innerHTML = '';
+        }
+    </script>
+</body>
+</html>
